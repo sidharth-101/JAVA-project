@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Run Sports Web Server",
+      "request": "launch",
+      "mainClass": "com.campus.sports.server.SportsAppServer",
+      "projectName": "Campus_Sports_Management"
+    },
+    {
+      "type": "java",
+      "name": "Run Verification Test Suite",
+      "request": "launch",
+      "mainClass": "com.campus.sports.Main",
+      "args": "--test",
+      "projectName": "Campus_Sports_Management"
+    },
+    {
+      "type": "java",
+      "name": "Run Interactive CLI Console",
+      "request": "launch",
+      "mainClass": "com.campus.sports.Main",
+      "projectName": "Campus_Sports_Management"
+    }
+  ]
+}

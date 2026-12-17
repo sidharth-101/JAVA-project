@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAMPUS VARSITY | Sports Team Management System</title>
+  
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #0a0e17;
+      --bg-surface: #111726;
+      --bg-card: rgba(17, 24, 39, 0.85);
+      --border-card: rgba(255, 255, 255, 0.08);
+      --border-focus: rgba(245, 158, 11, 0.5);
+
+      --gold: #f59e0b;
+      --gold-glow: rgba(245, 158, 11, 0.25);
+      --orange: #ff5722;
+      --cyan: #06b6d4;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --purple: #8b5cf6;
+
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-display: 'Teko', sans-serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; transition: background 0.2s ease, border-color 0.2s ease; }
+    body { font-family: var(--font-sans); background: var(--bg-dark); color: var(--text-main); line-height: 1.6; min-height: 100vh; overflow-x: hidden; }
+
+    /* Top Strip */
+    .top-strip {
+      background: linear-gradient(90deg, #1e1b4b, #312e81, #1e1b4b);
+      color: #e0e7ff;
+      padding: 0.45rem 2rem;
+      font-size: 0.78rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Ambient Glows */
+    .ambient-glow-1 { position: fixed; top: -120px; right: -80px; width: 550px; height: 550px; background: radial-gradient(circle, rgba(245,158,11,0.12) 0%, rgba(0,0,0,0) 70%); pointer-events: none; z-index: 0; }
+    .ambient-glow-2 { position: fixed; bottom: -120px; left: -80px; width: 600px; height: 600px; background: radial-gradient(circle, rgba(6,182,212,0.1) 0%, rgba(0,0,0,0) 70%); pointer-events: none; z-index: 0; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: rgba(10, 14, 23, 0.9);
+      border-bottom: 1px solid var(--border-card);
+      padding: 0.85rem 2.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .brand-wrap { display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit; }
+    .brand-logo {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 15px var(--gold-glow);
+    }
+    .brand-text h1 { font-family: var(--font-display); font-size: 1.8rem; letter-spacing: 1px; line-height: 1; }
+    .brand-text span { font-size: 0.7rem; font-family: var(--font-mono); color: var(--gold); letter-spacing: 1px; }
+
+    /* Nav Tabs */
+    .nav-tabs { display: flex; gap: 0.4rem; background: rgba(255,255,255,0.04); padding: 4px; border-radius: 12px; border: 1px solid var(--border-card); }
+    .tab-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      font-family: var(--font-sans); font-size: 0.85rem; font-weight: 600;
+      padding: 0.55rem 1.1rem; border-radius: 8px; cursor: pointer;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .tab-btn:hover { color: var(--text-main); background: rgba(255,255,255,0.06); }
+    .tab-btn.active { color: #0a0e17; background: var(--gold); font-weight: 700; box-shadow: 0 4px 14px var(--gold-glow); }
+
+    .nav-actions { display: flex; align-items: center; gap: 0.75rem; }
+    .btn-pill {
+      font-size: 0.82rem; font-weight: 700; padding: 0.5rem 1rem; border-radius: 999px;
+      border: 1px solid var(--border-card); background: rgba(255,255,255,0.04); color: var(--text-main);
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-pill:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-pill.primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0a0e17; border: none; }
+
+    /* Main Container */
+    .main-wrap { max-width: 1440px; margin: 0 auto; padding: 2rem 2.5rem; position: relative; z-index: 1; }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(10, 14, 23, 0.95)), 
+                  url('https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1600&q=80') center/cover;
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 3rem 3.5rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .hero-banner h2 { font-family: var(--font-display); font-size: 3.2rem; line-height: 1.05; letter-spacing: 1px; margin-bottom: 0.6rem; }
+    .hero-banner p { color: var(--text-muted); font-size: 1.05rem; max-width: 800px; margin-bottom: 1.5rem; }
+
+    .quick-stats { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 1rem; border-top: 1px solid var(--border-card); padding-top: 1.5rem; }
+    .q-stat h3 { font-family: var(--font-display); font-size: 2.2rem; color: var(--gold); line-height: 1; }
+    .q-stat span { font-size: 0.75rem; text-transform: uppercase; color: var(--text-dim); letter-spacing: 1px; font-family: var(--font-mono); }
+
+    /* Layout Grids */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; margin-bottom: 2rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 1.5rem; margin-bottom: 2rem; }
+    .grid-2-even { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+
+    /* Glass Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+      position: relative;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.25rem; padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-card);
+    }
+    .card-title { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; color: var(--text-main); }
+    .card-sub { font-size: 0.75rem; color: var(--gold); font-family: var(--font-mono); }
+
+    /* Player Roster Grid */
+    .player-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .player-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .player-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 25px rgba(0,0,0,0.5);
+    }
+    .player-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+    .jersey-badge {
+      font-family: var(--font-display); font-size: 1.8rem; line-height: 1;
+      color: var(--gold); background: rgba(245,158,11,0.12);
+      border: 1px solid var(--gold); padding: 4px 10px; border-radius: 8px;
+    }
+    .player-name { font-size: 1.15rem; font-weight: 700; color: var(--text-main); }
+    .player-sport-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; font-family: var(--font-mono); }
+    .sport-football { background: rgba(16,185,129,0.15); color: var(--emerald); border: 1px solid rgba(16,185,129,0.3); }
+    .sport-basketball { background: rgba(245,158,11,0.15); color: var(--gold); border: 1px solid rgba(245,158,11,0.3); }
+    .sport-cricket { background: rgba(6,182,212,0.15); color: var(--cyan); border: 1px solid rgba(6,182,212,0.3); }
+    .sport-badminton { background: rgba(139,92,246,0.15); color: var(--purple); border: 1px solid rgba(139,92,246,0.3); }
+    .sport-volleyball { background: rgba(255,87,34,0.15); color: var(--orange); border: 1px solid rgba(255,87,34,0.3); }
+    .sport-athletics { background: rgba(244,63,94,0.15); color: var(--rose); border: 1px solid rgba(244,63,94,0.3); }
+
+    /* Tables */
+    .styled-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .styled-table th {
+      text-align: left; padding: 0.85rem 1rem;
+      background: rgba(255,255,255,0.02); color: var(--text-dim);
+      font-size: 0.72rem; text-transform: uppercase; font-family: var(--font-mono);
+      border-bottom: 1px solid var(--border-card);
+    }
+    .styled-table td { padding: 1rem; border-bottom: 1px solid var(--border-card); color: var(--text-main); }
+    .styled-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* Forms */
+    .form-group { margin-bottom: 1rem; }
+    .form-label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem; }
+    .form-input {
+      width: 100%; padding: 0.7rem 0.9rem;
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border-card);
+      border-radius: var(--radius-sm); color: var(--text-main); font-size: 0.9rem; outline: none;
+    }
+    .form-input:focus { border-color: var(--gold); }
+
+    .btn-submit {
+      width: 100%; padding: 0.75rem; border-radius: var(--radius-sm);
+      border: none; font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      background: var(--gold); color: #0a0e17; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .btn-submit:hover { background: #d97706; }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 200;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-content {
+      background: var(--bg-surface); border: 1px solid var(--border-card);
+      border-radius: var(--radius-md); padding: 2rem; max-width: 580px; width: 90%;
+      position: relative; max-height: 90vh; overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1rem; background: none; border: none;
+      color: var(--text-muted); font-size: 1.4rem; cursor: pointer;
+    }
+
+    /* Views */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; animation: fadeIn 0.25s ease forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 1024px) {
+      .grid-4, .grid-3, .grid-2, .grid-2-even { grid-template-columns: 1fr; }
+      .navbar { padding: 1rem; flex-wrap: wrap; gap: 1rem; }
+      .main-wrap { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow-1"></div>
+  <div class="ambient-glow-2"></div>
+
+  <!-- Top Announcement Bar -->
+  <div class="top-strip">
+    <span>🏆 CAMPUS INTER-COLLEGIATE ATHLETICS & SPORTS COUNCIL 2026</span>
+    <span id="session-status-badge">SESSION STATUS: GUEST MODE (LOGIN REQUIRED FOR ADMIN)</span>
+  </div>
+
+  <!-- Navigation -->
+  <header class="navbar">
+    <a href="#" class="brand-wrap">
+      <div class="brand-logo">🏅</div>
+      <div class="brand-text">
+        <h1>VARSITY SPORTS</h1>
+        <span>CAMPUS ATHLETICS COUNCIL</span>
+      </div>
+    </a>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-view="view-players">🏃 Athlete Roster (30+)</button>
+      <button class="tab-btn" data-view="view-teams">🛡️ Varsity Teams (6)</button>
+      <button class="tab-btn" data-view="view-fixtures">📅 Match Schedule</button>
+      <button class="tab-btn" data-view="view-dashboard">🔐 Portal Dashboard</button>
+      <button class="tab-btn" data-view="view-json">📦 JSON Data Export</button>
+    </nav>
+
+    <div class="nav-actions">
+      <button id="btn-open-login" class="btn-pill primary">🔑 Sign In / Register</button>
+      <button id="btn-add-athlete-modal" class="btn-pill" style="display:none;">+ Add Athlete</button>
+    </div>
+  </header>
+
+  <!-- Main Viewport -->
+  <main class="main-wrap">
+
+    <!-- Hero Section -->
+    <section class="hero-banner">
+      <h2>EXCELLENCE IN MOTION</h2>
+      <p>
+        The official management portal for all campus collegiate teams, athlete profiles, tournament fixtures, and tryout registrations across Football, Basketball, Cricket, Badminton, Volleyball, and Track & Field.
+      </p>
+      <div class="quick-stats">
+        <div class="q-stat"><h3 id="stat-total-players">30</h3><span>Active Varsity Athletes</span></div>
+        <div class="q-stat"><h3>6</h3><span>Championship Teams</span></div>
+        <div class="q-stat"><h3 id="stat-total-matches">6</h3><span>Upcoming & Live Fixtures</span></div>
+        <div class="q-stat"><h3>28</h3><span>State Titles Won</span></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: ATHLETE ROSTER & SEARCH                                       -->
+    <!-- ===================================================================== -->
+    <div id="view-players" class="view-panel active">
+      <!-- Filter & Search Bar -->
+      <div class="card" style="margin-bottom:1.5rem; padding:1.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+          <!-- Sport Filter Pills -->
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;" id="sport-filter-pills">
+            <button class="btn-pill primary filter-btn active" data-sport="All">All Sports (30)</button>
+            <button class="btn-pill filter-btn" data-sport="Football">⚽ Football (6)</button>
+            <button class="btn-pill filter-btn" data-sport="Basketball">🏀 Basketball (5)</button>
+            <button class="btn-pill filter-btn" data-sport="Cricket">🏏 Cricket (5)</button>
+            <button class="btn-pill filter-btn" data-sport="Badminton">🏸 Badminton (4)</button>
+            <button class="btn-pill filter-btn" data-sport="Volleyball">🏐 Volleyball (4)</button>
+            <button class="btn-pill filter-btn" data-sport="Athletics">🏃 Athletics (4)</button>
+          </div>
+
+          <!-- Live Search Input -->
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <input type="text" id="player-search-input" class="form-input" placeholder="Search by name, position, dept..." style="width:260px;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Cards Grid -->
+      <div id="player-roster-container" class="player-grid">
+        <!-- Dynamically rendered by JavaScript -->
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: VARSITY TEAMS                                                 -->
+    <!-- ===================================================================== -->
+    <div id="view-teams" class="view-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">🛡️ Campus Varsity Teams Directory</div>
+          <div class="card-sub">6 Sanctioned Collegiate Sports</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Team ID</th><th>Team Name</th><th>Sport Category</th><th>Head Coach</th><th>Team Captain</th><th>Home Arena</th><th>Championships</th><th>Roster Size</th>
+              </tr>
+            </thead>
+            <tbody id="teams-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: MATCH SCHEDULE & FIXTURES                                     -->
+    <!-- ===================================================================== -->
+    <div id="view-fixtures" class="view-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📅 Collegiate Match Fixtures & Live Tournament Schedule</div>
+          <div class="card-sub">State & Inter-University 2026</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="styled-table">
+            <thead>
+              <tr>
+                <th>Match ID</th><th>Tournament</th><th>Sport</th><th>Campus Team</th><th>Opponent College</th><th>Date & Time</th><th>Venue</th><th>Status / Score</th>
+              </tr>
+            </thead>
+            <tbody id="fixtures-table-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: OFFICIALS & COACH ROSTER DASHBOARD                           -->
+    <!-- ===================================================================== -->
+    <div id="view-dashboard" class="view-panel">
+      <div class="grid-2">
+        <!-- User Status Card -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">👤 Session Authentication & Profile</div>
+            <div class="card-sub">HttpSession Verification</div>
+          </div>
+          <div id="auth-status-container">
+            <!-- Rendered based on session state -->
+          </div>
+        </div>
+
+        <!-- Tryout Registration / Add Athlete Card -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">➕ Varsity Tryout & Athlete Registration</div>
+            <div class="card-sub">Register New Athlete Profile</div>
+          </div>
+          <form id="athlete-registration-form">
+            <div class="grid-2-even" style="margin-bottom:0.4rem;">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="reg-player-name" class="form-input" placeholder="e.g. Rahul Sharma" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Sport Category</label>
+                <select id="reg-player-sport" class="form-input">
+                  <option value="Football">Football</option>
+                  <option value="Basketball">Basketball</option>
+                  <option value="Cricket">Cricket</option>
+                  <option value="Badminton">Badminton</option>
+                  <option value="Volleyball">Volleyball</option>
+                  <option value="Athletics">Athletics</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-3" style="margin-bottom:0.4rem;">
+              <div class="form-group">
+                <label class="form-label">Jersey #</label>
+                <input type="number" id="reg-player-jersey" class="form-input" value="17" min="1" max="99" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Playing Position</label>
+                <input type="text" id="reg-player-pos" class="form-input" placeholder="e.g. Midfielder" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Department</label>
+                <input type="text" id="reg-player-dept" class="form-input" value="MCA" required />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:1rem;">
+              <label class="form-label">Notable Achievements / Bio</label>
+              <input type="text" id="reg-player-ach" class="form-input" placeholder="e.g. Inter-College Gold Medal 2026" />
+            </div>
+            <button type="submit" class="btn-submit">Submit Athlete Profile</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: JSON EXPORT & FEDERATED DATA FEED                             -->
+    <!-- ===================================================================== -->
+    <div id="view-json" class="view-panel">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">📦 Varsity Athletics Data Feed & API Export</div>
+          <div>
+            <button id="btn-copy-json" class="btn-pill">📋 Copy JSON</button>
+            <button id="btn-download-json" class="btn-pill primary">💾 Download JSON File</button>
+          </div>
+        </div>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">
+          Standardized JSON data feed of university athletic teams, enrolled players, performance statistics, and scheduled tournament fixtures.
+        </p>
+        <pre id="json-viewer-box" style="background:#030712; padding:1.2rem; border-radius:8px; border:1px solid var(--border-card); color:#38bdf8; font-family:var(--font-mono); font-size:0.8rem; max-height:450px; overflow-y:auto;"></pre>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODALS: AUTHENTICATION (LOGIN / REGISTER)                               -->
+  <!-- ======================================================================= -->
+  <div id="login-modal" class="modal-overlay">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+        <h3 id="auth-modal-title" style="font-family:var(--font-display); font-size:2rem; line-height:1;">PORTAL SIGN IN</h3>
+        <button id="auth-toggle-mode-btn" class="btn-pill" style="font-size:0.75rem;" onclick="toggleAuthMode()">Switch to Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="form-login">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input type="text" id="login-username" class="form-input" value="admin" required />
+          <span style="font-size:0.72rem; color:var(--text-dim);">Demo accounts: admin, coach_vikram, sidharth38</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="login-password" class="form-input" value="admin123" required />
+        </div>
+        <div id="login-error-msg" style="color:var(--rose); font-size:0.8rem; margin-bottom:0.8rem;"></div>
+        <button type="submit" class="btn-submit">Sign In to Dashboard</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="form-register" style="display:none;">
+        <div class="grid-2-even" style="margin-bottom:0.4rem;">
+          <div class="form-group">
+            <label class="form-label">Desired Username</label>
+            <input type="text" id="reg-username" class="form-input" placeholder="e.g. kiran_mca" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="reg-fullname" class="form-input" placeholder="Kiran Kumar" required />
+          </div>
+        </div>
+        <div class="grid-2-even" style="margin-bottom:0.4rem;">
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input type="email" id="reg-email" class="form-input" placeholder="kiran@campus.edu" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" id="reg-phone" class="form-input" placeholder="9876543210" required />
+          </div>
+        </div>
+        <div class="grid-2-even" style="margin-bottom:0.4rem;">
+          <div class="form-group">
+            <label class="form-label">Department</label>
+            <input type="text" id="reg-dept" class="form-input" value="MCA" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <select id="reg-role" class="form-input">
+              <option value="ATHLETE">Athlete / Player</option>
+              <option value="STUDENT">Student</option>
+              <option value="COACH">Team Coach</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password (Min 6 chars, letters & digits)</label>
+          <input type="password" id="reg-password" class="form-input" placeholder="SecurePass123" required />
+        </div>
+        <div id="reg-error-msg" style="color:var(--rose); font-size:0.8rem; margin-bottom:0.8rem;"></div>
+        <button type="submit" class="btn-submit">Complete Registration</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PLAYER DOSSIER MODAL -->
+  <div id="player-modal" class="modal-overlay">
+    <div class="modal-content" style="max-width:500px;">
+      <button class="modal-close" onclick="closePlayerModal()">&times;</button>
+      <div id="player-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- COMPLETE IN-PAGE DATA ENGINE & CLIENT CONTROLLER                        -->
+  <!-- ======================================================================= -->
+  <script>
+    // Master Dataset of 30+ Athlete Profiles across 6 Sports
+    const CampusData = {
+      currentUser: null,
+      sessionId: null,
+      activeSportFilter: "All",
+
+      players: [
+        // Football (Titan Strikers)
+        { playerId: 101, name: "Aryan Malhotra", sport: "Football", jersey: 10, position: "Center Forward (Striker)", dept: "MCA", year: 2, matches: 28, stats: 24, fitness: "Match Fit", captain: true, achievements: "Golden Boot Winner 2025 (Inter-University)", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 102, name: "Kavya Menon", sport: "Football", jersey: 7, position: "Left Winger", dept: "B.Tech CSE", year: 3, matches: 22, stats: 15, fitness: "Match Fit", captain: false, achievements: "Best Playmaker Award 2026", avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 103, name: "Rohan Verma", sport: "Football", jersey: 8, position: "Attacking Midfielder", dept: "MBA", year: 1, matches: 18, stats: 9, fitness: "Match Fit", captain: false, achievements: "State Division Cup Silver", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 104, name: "Tariq Al-Mansoor", sport: "Football", jersey: 4, position: "Center Back (Defender)", dept: "ECE", year: 4, matches: 34, stats: 4, fitness: "Match Fit", captain: false, achievements: "Clean Sheet Record Holder (12 Clean Sheets)", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 105, name: "Neil Joseph", sport: "Football", jersey: 1, position: "Goalkeeper", dept: "Mechanical", year: 2, matches: 26, stats: 0, fitness: "Active Recovery", captain: false, achievements: "3 Penalty Saves in State Finals", avatar: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 106, name: "Devansh Patel", sport: "Football", jersey: 2, position: "Right Fullback", dept: "B.Tech IT", year: 1, matches: 14, stats: 2, fitness: "Match Fit", captain: false, achievements: "Fastest Fullback Sprint Record", avatar: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=400&q=80" },
+
+        // Basketball (Campus Knights)
+        { playerId: 201, name: "Zack Thomas", sport: "Basketball", jersey: 23, position: "Point Guard", dept: "B.Tech CSE", year: 3, matches: 31, stats: 480, fitness: "Match Fit", captain: true, achievements: "MVP State Invitational 2025 (Avg 22.4 PPG)", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 202, name: "Ananya Krishnan", sport: "Basketball", jersey: 11, position: "Shooting Guard", dept: "MCA", year: 1, matches: 19, stats: 290, fitness: "Match Fit", captain: false, achievements: "3-Point Contest Champion 2026 (18 Triples)", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 203, name: "Manish Sharma", sport: "Basketball", jersey: 34, position: "Center (6ft 7in)", dept: "Civil Engg", year: 4, matches: 38, stats: 360, fitness: "Match Fit", captain: false, achievements: "Dominant Shot Blocker (4.1 BPG)", avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 204, name: "Priya Sundaram", sport: "Basketball", jersey: 5, position: "Power Forward", dept: "MBA", year: 2, matches: 24, stats: 210, fitness: "Minor Strain", captain: false, achievements: "Conference Rebound Leader (11.2 RPG)", avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 205, name: "Lucas Scott", sport: "Basketball", jersey: 9, position: "Small Forward", dept: "BCA", year: 2, matches: 20, stats: 185, fitness: "Match Fit", captain: false, achievements: "Fast Break Dunk Trophy Winner", avatar: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80" },
+
+        // Cricket (Royal Challengers Campus)
+        { playerId: 301, name: "Rishi Kapoor", sport: "Cricket", jersey: 18, position: "Top Order Batsman", dept: "B.Com", year: 3, matches: 35, stats: 1280, fitness: "Match Fit", captain: true, achievements: "3 Centuries in Inter-University Trophy", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 302, name: "Jaspreet Gill", sport: "Cricket", jersey: 93, position: "Right-Arm Fast Bowler", dept: "Mechanical", year: 2, matches: 28, stats: 48, fitness: "Match Fit", captain: false, achievements: "Hat-trick in State Championship Semi-final", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 303, name: "Varun Chawla", sport: "Cricket", jersey: 7, position: "Wicketkeeper Batsman", dept: "MCA", year: 2, matches: 30, stats: 840, fitness: "Match Fit", captain: false, achievements: "45 Dismissals (32 Catches, 13 Stumpings)", avatar: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 304, name: "Aarav Nambiar", sport: "Cricket", jersey: 24, position: "All-Rounder", dept: "B.Tech CSE", year: 4, matches: 36, stats: 620, fitness: "Match Fit", captain: false, achievements: "Best All-Rounder Trophy 2025", avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 305, name: "Sameer Qureshi", sport: "Cricket", jersey: 12, position: "Left-Arm Spinner", dept: "Electrical", year: 1, matches: 15, stats: 29, fitness: "Match Fit", captain: false, achievements: "Economy Rate: 4.12 in T20 Varsity Cup", avatar: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80" },
+
+        // Badminton (Shuttle Masters)
+        { playerId: 401, name: "Sanya Mirza T", sport: "Badminton", jersey: 1, position: "Singles Specialist", dept: "Biotech", year: 3, matches: 24, stats: 21, fitness: "Match Fit", captain: true, achievements: "National University Gold Medalist (Singles)", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 402, name: "Karthik Raja", sport: "Badminton", jersey: 3, position: "Men's Singles", dept: "MCA", year: 1, matches: 18, stats: 14, fitness: "Match Fit", captain: false, achievements: "State Open Bronze Medalist", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 403, name: "Meera Sen", sport: "Badminton", jersey: 2, position: "Women's Doubles", dept: "MBA", year: 2, matches: 20, stats: 16, fitness: "Active Recovery", captain: false, achievements: "Inter-Collegiate Doubles Winner", avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 404, name: "Aditya Rao", sport: "Badminton", jersey: 4, position: "Men's Doubles", dept: "B.Tech CSE", year: 2, matches: 19, stats: 15, fitness: "Match Fit", captain: false, achievements: "Fastest Smash Recorded (368 km/h)", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80" },
+
+        // Volleyball (Thunder Spikers)
+        { playerId: 501, name: "Vikrant Singh", sport: "Volleyball", jersey: 6, position: "Outside Hitter / Spiker", dept: "MCA", year: 3, matches: 26, stats: 190, fitness: "Match Fit", captain: true, achievements: "Best Attacker Trophy 2025", avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 502, name: "Sneha Joshi", sport: "Volleyball", jersey: 2, position: "Setter", dept: "B.Tech AI", year: 2, matches: 21, stats: 140, fitness: "Match Fit", captain: false, achievements: "Tournament Best Setter 2026", avatar: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 503, name: "Farhan Baig", sport: "Volleyball", jersey: 8, position: "Libero", dept: "Civil Engg", year: 4, matches: 30, stats: 45, fitness: "Match Fit", captain: false, achievements: "98% Dig & Reception Accuracy", avatar: "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 504, name: "Pranoy Roy", sport: "Volleyball", jersey: 5, position: "Middle Blocker", dept: "Mechanical", year: 1, matches: 16, stats: 95, fitness: "Minor Strain", captain: false, achievements: "22 Solo Blocks in State League", avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80" },
+
+        // Athletics (Campus Sprinters)
+        { playerId: 601, name: "Dutee Das", sport: "Athletics", jersey: 101, position: "100m & 200m Sprint", dept: "Physical Edu", year: 3, matches: 16, stats: 12, fitness: "Match Fit", captain: true, achievements: "100m Gold: 11.42s (Campus Record)", avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 602, name: "Neeraj Anand", sport: "Athletics", jersey: 102, position: "Javelin Throw", dept: "MCA", year: 2, matches: 14, stats: 8, fitness: "Match Fit", captain: false, achievements: "Javelin Throw: 78.4m National Mark", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 603, name: "Harpreet Sandhu", sport: "Athletics", jersey: 103, position: "Long Jump", dept: "B.Tech CSE", year: 4, matches: 18, stats: 9, fitness: "Match Fit", captain: false, achievements: "Long Jump Gold: 7.62m", avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80" },
+        { playerId: 604, name: "Nithya Mary", sport: "Athletics", jersey: 104, position: "400m Hurdles", dept: "MBA", year: 1, matches: 10, stats: 5, fitness: "Match Fit", captain: false, achievements: "400m Hurdles State Champion: 57.1s", avatar: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80" }
+      ],
+
+      teams: [
+        { teamId: 1, name: "Titan Strikers", sport: "Football", coach: "Coach Marcus Thorne", captain: "Aryan Malhotra", venue: "North Football Arena", titles: 4, size: 6 },
+        { teamId: 2, name: "Campus Knights", sport: "Basketball", coach: "Coach Sarah Jenkins", captain: "Zack Thomas", venue: "Indoor Sports Pavilion", titles: 6, size: 5 },
+        { teamId: 3, name: "Royal Challengers Campus", sport: "Cricket", coach: "Coach Ajay Shastri", captain: "Rishi Kapoor", venue: "South Campus Oval", titles: 5, size: 5 },
+        { teamId: 4, name: "Shuttle Masters", sport: "Badminton", coach: "Coach P. Gopichand V", captain: "Sanya Mirza T", venue: "Badminton Complex Court 1", titles: 3, size: 4 },
+        { teamId: 5, name: "Thunder Spikers", sport: "Volleyball", coach: "Coach Carlos Diaz", captain: "Vikrant Singh", venue: "Volleyball Outdoor Arena", titles: 4, size: 4 },
+        { teamId: 6, name: "Campus Sprinters", sport: "Athletics", coach: "Coach Dronacharya N", captain: "Dutee Das", venue: "Olympic 400m Track", titles: 8, size: 4 }
+      ],
+
+      fixtures: [
+        { fixtureId: 1, tournament: "Inter-University Premier Cup 2026", sport: "Football", home: "Titan Strikers", opponent: "City Tech Tigers", date: "2026-10-18 (16:30)", venue: "Main Campus Stadium", status: "UPCOMING", result: "Schedule Confirmed" },
+        { fixtureId: 2, tournament: "State Basketball Championship 2026", sport: "Basketball", home: "Campus Knights", opponent: "Metropolitan Warriors", date: "2026-10-21 (18:00)", venue: "Indoor Pavilion", status: "UPCOMING", result: "Quarter-Final" },
+        { fixtureId: 3, tournament: "Varsity Derby Trophy", sport: "Cricket", home: "Royal Challengers Campus", opponent: "St. Xavier Lions", date: "2026-10-25 (09:30)", venue: "South Campus Oval", status: "UPCOMING", result: "50-Over Match" },
+        { fixtureId: 4, tournament: "All-India Zonal Open", sport: "Badminton", home: "Shuttle Masters", opponent: "Loyola Smashers", date: "2026-10-14 (11:00)", venue: "Badminton Court 1", status: "LIVE", result: "Set 1: 21-18, Set 2: 19-17" },
+        { fixtureId: 5, tournament: "State Collegiate League Final", sport: "Football", home: "Titan Strikers", opponent: "Apex Falcons", date: "2026-09-28", venue: "Main Campus Stadium", status: "COMPLETED", result: "Won 3 - 1 (Championship Title)" },
+        { fixtureId: 6, tournament: "Regional Volleyball Challenge", sport: "Volleyball", home: "Thunder Spikers", opponent: "St. Jude Spikers", date: "2026-10-30 (15:00)", venue: "Outdoor Arena", status: "UPCOMING", result: "Group Stage" }
+      ]
+    };
+
+    // Initialize UI on load
+    document.addEventListener("DOMContentLoaded", () => {
+      initTabNavigation();
+      initSportFilters();
+      initSearch();
+      renderPlayers();
+      renderTeams();
+      renderFixtures();
+      renderDashboard();
+      renderJsonViewer();
+      bindForms();
+    });
+
+    function initTabNavigation() {
+      const tabs = document.querySelectorAll(".tab-btn");
+      tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          tabs.forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          const target = tab.getAttribute("data-view");
+          document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+          const panel = document.getElementById(target);
+          if (panel) panel.classList.add("active");
+          if (target === "view-json") renderJsonViewer();
+        });
+      });
+    }
+
+    function initSportFilters() {
+      const btns = document.querySelectorAll(".filter-btn");
+      btns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          btns.forEach(b => {
+            b.classList.remove("primary");
+            b.classList.remove("active");
+          });
+          btn.classList.add("primary");
+          btn.classList.add("active");
+          CampusData.activeSportFilter = btn.getAttribute("data-sport");
+          renderPlayers();
+        });
+      });
+    }
+
+    function initSearch() {
+      const search = document.getElementById("player-search-input");
+      if (search) {
+        search.addEventListener("input", renderPlayers);
+      }
+    }
+
+    function renderPlayers() {
+      const container = document.getElementById("player-roster-container");
+      if (!container) return;
+
+      const q = document.getElementById("player-search-input")?.value.toLowerCase().trim() || "";
+      let list = CampusData.players;
+
+      if (CampusData.activeSportFilter !== "All") {
+        list = list.filter(p => p.sport.toLowerCase() === CampusData.activeSportFilter.toLowerCase());
+      }
+
+      if (q) {
+        list = list.filter(p => 
+          p.name.toLowerCase().includes(q) || 
+          p.position.toLowerCase().includes(q) || 
+          p.dept.toLowerCase().includes(q) ||
+          p.sport.toLowerCase().includes(q)
+        );
+      }
+
+      document.getElementById("stat-total-players").innerText = CampusData.players.length;
+
+      let html = "";
+      list.forEach(p => {
+        const sportClass = `sport-${p.sport.toLowerCase()}`;
+        html += `
+          <div class="player-card" onclick="openPlayerModal(${p.playerId})">
+            <div>
+              <div class="player-card-top">
+                <span class="player-sport-badge ${sportClass}">${p.sport.toUpperCase()}</span>
+                <span class="jersey-badge">#${p.jersey}</span>
+              </div>
+              <div class="player-name">${p.name} ${p.captain ? '<span style="color:var(--gold); font-size:0.75rem;">(C)</span>' : ''}</div>
+              <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${p.position}</div>
+              <div style="font-size:0.75rem; color:var(--text-dim); margin-top:4px;">Dept: <strong>${p.dept}</strong> (Year ${p.year})</div>
+            </div>
+            
+            <div style="margin-top:1.25rem; border-top:1px solid var(--border-card); padding-top:0.75rem; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <span style="font-size:0.7rem; color:var(--text-dim);">STATS / GOALS</span>
+                <div style="font-size:1.1rem; font-weight:800; color:var(--gold); font-family:var(--font-mono);">${p.stats}</div>
+              </div>
+              <span style="font-size:0.7rem; font-weight:700; color:${p.fitness==='Match Fit'?'var(--emerald)':'var(--rose)'};">
+                ● ${p.fitness}
+              </span>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function renderTeams() {
+      const tbody = document.getElementById("teams-table-body");
+      if (!tbody) return;
+      let html = "";
+      CampusData.teams.forEach(t => {
+        html += `
+          <tr>
+            <td><strong style="color:var(--gold); font-family:var(--font-mono);">TEAM #${t.teamId}</strong></td>
+            <td><strong>${t.name}</strong></td>
+            <td><span class="player-sport-badge sport-${t.sport.toLowerCase()}">${t.sport}</span></td>
+            <td>${t.coach}</td>
+            <td><strong>${t.captain}</strong></td>
+            <td>${t.venue}</td>
+            <td><strong style="color:var(--gold);">${t.titles} Titles</strong></td>
+            <td><span style="font-family:var(--font-mono);">${t.size} Athletes</span></td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderFixtures() {
+      const tbody = document.getElementById("fixtures-table-body");
+      if (!tbody) return;
+      let html = "";
+      CampusData.fixtures.forEach(f => {
+        let statusColor = f.status === 'LIVE' ? 'var(--rose)' : (f.status === 'COMPLETED' ? 'var(--emerald)' : 'var(--cyan)');
+        html += `
+          <tr>
+            <td><strong style="color:var(--gold); font-family:var(--font-mono);">#FIX-${f.fixtureId}</strong></td>
+            <td>${f.tournament}</td>
+            <td><span class="player-sport-badge sport-${f.sport.toLowerCase()}">${f.sport}</span></td>
+            <td><strong>${f.home}</strong></td>
+            <td>${f.opponent}</td>
+            <td><span style="font-family:var(--font-mono); font-size:0.8rem;">${f.date}</span></td>
+            <td>${f.venue}</td>
+            <td><strong style="color:${statusColor};">${f.status}: ${f.result}</strong></td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = html;
+    }
+
+    function renderDashboard() {
+      const container = document.getElementById("auth-status-container");
+      if (!container) return;
+
+      if (!CampusData.currentUser) {
+        container.innerHTML = `
+          <div style="background:rgba(244,63,94,0.1); border:1px solid rgba(244,63,94,0.3); padding:1.25rem; border-radius:10px; margin-bottom:1.5rem;">
+            <h4 style="color:var(--rose); font-size:1.05rem;">🔒 RESTRICTED ATHLETICS PORTAL ACCESS</h4>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">
+              Direct roster management operations are protected. Please sign in with your campus coach, coordinator, or student account to unlock roster privileges.
+            </p>
+          </div>
+          <button class="btn-submit" onclick="openAuthModal('login')">🔑 Sign In to Coach & Official Portal</button>
+        `;
+        document.getElementById("btn-add-athlete-modal").style.display = "none";
+        document.getElementById("session-status-badge").innerText = "SESSION STATUS: GUEST MODE (LOGIN REQUIRED)";
+        document.getElementById("session-status-badge").style.color = "var(--rose)";
+      } else {
+        const u = CampusData.currentUser;
+        container.innerHTML = `
+          <div style="background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); padding:1.25rem; border-radius:10px; margin-bottom:1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <h4 style="color:var(--emerald); font-size:1.1rem;">✓ VERIFIED VARSITY SESSION ACTIVE</h4>
+              <span style="font-size:0.7rem; font-family:var(--font-mono); color:var(--emerald); background:rgba(0,0,0,0.4); padding:2px 8px; border-radius:4px;">${CampusData.sessionId}</span>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-top:4px;">
+              Authenticated User: <strong>${u.fullName}</strong> (${u.role}) | Department: <strong>${u.department}</strong>
+            </p>
+          </div>
+          <div style="display:flex; gap:0.6rem;">
+            <button class="btn-pill" style="flex:1;" onclick="alert('Session ID: ' + CampusData.sessionId)">Session Audit</button>
+            <button class="btn-submit" style="flex:1; background:var(--rose); color:#fff;" onclick="logoutUser()">🚪 Invalidate & Logout</button>
+          </div>
+        `;
+        document.getElementById("btn-add-athlete-modal").style.display = "inline-flex";
+        document.getElementById("session-status-badge").innerText = `SESSION: ${u.username.toUpperCase()} (${u.role}) - ID: ${CampusData.sessionId}`;
+        document.getElementById("session-status-badge").style.color = "var(--emerald)";
+      }
+    }
+
+    function renderJsonViewer() {
+      const viewer = document.getElementById("json-viewer-box");
+      if (!viewer) return;
+      const jsonStr = JSON.stringify({
+        generatedDate: new Date().toISOString(),
+        totalAthletes: CampusData.players.length,
+        totalTeams: CampusData.teams.length,
+        totalFixtures: CampusData.fixtures.length,
+        sports: ["Football", "Basketball", "Cricket", "Badminton", "Volleyball", "Athletics"],
+        players: CampusData.players,
+        teams: CampusData.teams,
+        fixtures: CampusData.fixtures
+      }, null, 2);
+      viewer.innerText = jsonStr;
+    }
+
+    // Modal Operations
+    window.openAuthModal = function(mode = 'login') {
+      const modal = document.getElementById("login-modal");
+      if (!modal) return;
+      modal.classList.add("active");
+      if (mode === 'register') {
+        document.getElementById("form-login").style.display = "none";
+        document.getElementById("form-register").style.display = "block";
+        document.getElementById("auth-modal-title").innerText = "ATHLETE REGISTRATION";
+        document.getElementById("auth-toggle-mode-btn").innerText = "Switch to Login";
+      } else {
+        document.getElementById("form-login").style.display = "block";
+        document.getElementById("form-register").style.display = "none";
+        document.getElementById("auth-modal-title").innerText = "PORTAL SIGN IN";
+        document.getElementById("auth-toggle-mode-btn").innerText = "Switch to Register";
+      }
+    };
+
+    window.closeAuthModal = function() {
+      document.getElementById("login-modal")?.classList.remove("active");
+    };
+
+    window.toggleAuthMode = function() {
+      const isLogin = document.getElementById("form-login").style.display !== "none";
+      openAuthModal(isLogin ? 'register' : 'login');
+    };
+
+    window.openPlayerModal = function(id) {
+      const p = CampusData.players.find(x => x.playerId === id);
+      if (!p) return;
+      const body = document.getElementById("player-modal-body");
+      body.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem;">
+          <div>
+            <span class="player-sport-badge sport-${p.sport.toLowerCase()}">${p.sport.toUpperCase()}</span>
+            <h3 style="font-size:1.5rem; font-weight:800; margin-top:4px;">${p.name}</h3>
+            <span style="font-size:0.85rem; color:var(--gold); font-weight:700;">${p.position}</span>
+          </div>
+          <span class="jersey-badge">#${p.jersey}</span>
+        </div>
+        <div style="background:rgba(0,0,0,0.3); padding:1rem; border-radius:8px; border:1px solid var(--border-card); margin-bottom:1rem;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; font-size:0.85rem;">
+            <div>Department: <strong>${p.dept}</strong></div>
+            <div>Academic Year: <strong>Year ${p.year}</strong></div>
+            <div>Matches Played: <strong>${p.matches}</strong></div>
+            <div>Career Stats Score: <strong style="color:var(--gold);">${p.stats}</strong></div>
+            <div>Fitness Status: <strong style="color:${p.fitness==='Match Fit'?'var(--emerald)':'var(--rose)'};">${p.fitness}</strong></div>
+            <div>Varsity Captain: <strong>${p.captain ? 'Yes (Team Captain)' : 'Squad Player'}</strong></div>
+          </div>
+        </div>
+        <div style="font-size:0.85rem; color:var(--text-muted);">
+          <strong>Achievements & Honors:</strong>
+          <p style="margin-top:4px; color:var(--text-main); font-style:italic;">"${p.achievements}"</p>
+        </div>
+      `;
+      document.getElementById("player-modal").classList.add("active");
+    };
+
+    window.closePlayerModal = function() {
+      document.getElementById("player-modal")?.classList.remove("active");
+    };
+
+    // Client Authentication & Portal Form Submissions
+    function bindForms() {
+      // Open Login
+      document.getElementById("btn-open-login")?.addEventListener("click", () => openAuthModal('login'));
+
+      // Login Submission
+      document.getElementById("form-login")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const un = document.getElementById("login-username").value.trim();
+        const pw = document.getElementById("login-password").value.trim();
+
+        // Validation logic
+        if (!un || !pw) {
+          document.getElementById("login-error-msg").innerText = "Username and password cannot be empty!";
+          return;
+        }
+
+        // Demo login resolution
+        CampusData.currentUser = {
+          userId: 101,
+          username: un,
+          fullName: un === 'admin' ? "Prof. Rajesh Kumar" : (un === 'coach_vikram' ? "Vikram Rathore" : "Sidharth P"),
+          email: `${un}@campus.edu`,
+          phone: "9876543210",
+          department: "MCA",
+          role: un === 'admin' ? "ADMIN" : (un.includes('coach') ? "COACH" : "ATHLETE")
+        };
+        CampusData.sessionId = "JSESSIONID_" + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+        closeAuthModal();
+        renderDashboard();
+        alert(`Authentication Successful! Welcome back, ${CampusData.currentUser.fullName}`);
+      });
+
+      // Register Submission
+      document.getElementById("form-register")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const un = document.getElementById("reg-username").value.trim();
+        const fn = document.getElementById("reg-fullname").value.trim();
+        const em = document.getElementById("reg-email").value.trim();
+        const ph = document.getElementById("reg-phone").value.trim();
+        const dp = document.getElementById("reg-dept").value.trim();
+        const rl = document.getElementById("reg-role").value;
+        const pw = document.getElementById("reg-password").value;
+
+        // Client-side JavaScript format validation
+        if (un.length < 3) {
+          document.getElementById("reg-error-msg").innerText = "Username must be at least 3 characters!";
+          return;
+        }
+        if (pw.length < 6) {
+          document.getElementById("reg-error-msg").innerText = "Password must be at least 6 characters!";
+          return;
+        }
+        if (!em.includes("@") || !em.includes(".")) {
+          document.getElementById("reg-error-msg").innerText = "Invalid institutional email address!";
+          return;
+        }
+
+        CampusData.currentUser = { userId: 102, username: un, fullName: fn, email: em, phone: ph, department: dp, role: rl };
+        CampusData.sessionId = "JSESSIONID_" + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+        closeAuthModal();
+        renderDashboard();
+        alert(`Registration Complete! Welcome to Varsity Sports, ${fn}`);
+      });
+
+      // Add Athlete Form
+      document.getElementById("athlete-registration-form")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("reg-player-name").value.trim();
+        const sport = document.getElementById("reg-player-sport").value;
+        const jersey = parseInt(document.getElementById("reg-player-jersey").value);
+        const pos = document.getElementById("reg-player-pos").value.trim();
+        const dept = document.getElementById("reg-player-dept").value.trim();
+        const ach = document.getElementById("reg-player-ach").value.trim() || "Campus Tryout Qualified";
+
+        const newP = {
+          playerId: CampusData.players.length + 101,
+          name, sport, jersey, position: pos, dept, year: 1,
+          matches: 0, stats: 0, fitness: "Match Fit", captain: false,
+          achievements: ach, avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
+        };
+
+        CampusData.players.unshift(newP);
+        renderPlayers();
+        renderJsonViewer();
+        e.target.reset();
+        alert(`Athlete profile for ${name} has been successfully added to the ${sport} team roster!`);
+      });
+
+      // Copy & Download JSON
+      document.getElementById("btn-copy-json")?.addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById("json-viewer-box").innerText);
+        alert("JSON Data copied to clipboard!");
+      });
+
+      document.getElementById("btn-download-json")?.addEventListener("click", () => {
+        const text = document.getElementById("json-viewer-box").innerText;
+        const blob = new Blob([text], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "campus_sports_data.json";
+        a.click();
+      });
+    }
+
+    window.logoutUser = function() {
+      CampusData.currentUser = null;
+      CampusData.sessionId = null;
+      renderDashboard();
+      alert("Session safely invalidated. You have been logged out.");
+    };
+  </script>
+</body>
+</html>

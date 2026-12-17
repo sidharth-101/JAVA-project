@@ -1,0 +1,54 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1. Compile Java Code",
+      "type": "shell",
+      "command": "javac -encoding UTF-8 -d bin -sourcepath src src/com/campus/sports/Main.java",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$javac"]
+    },
+    {
+      "label": "2. Run Sports Web Server (Port 8080)",
+      "type": "shell",
+      "command": "java -cp bin com.campus.sports.server.SportsAppServer",
+      "dependsOn": "1. Compile Java Code",
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "3. Run Academic Test Suite (Phases 1-4)",
+      "type": "shell",
+      "command": "java -cp bin com.campus.sports.Main --test",
+      "dependsOn": "1. Compile Java Code",
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "4. Run Interactive CLI Menu",
+      "type": "shell",
+      "command": "java -cp bin com.campus.sports.Main",
+      "dependsOn": "1. Compile Java Code",
+      "group": "test",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated"
+      }
+    }
+  ]
+}
